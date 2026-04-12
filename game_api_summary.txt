@@ -1,0 +1,769 @@
+================================================================================
+GAME API CATALOG - PROJECT HOSPITAL
+================================================================================
+
+CLASES DE PRIORIDAD (Control Económico)
+--------------------------------------------------------------------------------
+
+[AmbulanceManager]
+  Archivo: AmbulanceManager.cs
+  Hereda de: Entity
+  Campos: AmbulanceManager sm_instance, using GLib, Ambulance ambulance, return ambulance, TileObject tileObject5, int num, int i, TileObject tileObject, return num, return null
+           ... y 11 más
+  Métodos: IsAnyAmbulanceActive, Reset, IsAnyAmbulanceUnloading, GetAmbulanceCount, GetHelicopterCount, AddAmbulance, MakeAmbulancesCompatible, MakeCompatible
+           ... y 11 más
+
+[Behavior]
+  Archivo: Behavior.cs
+  Hereda de: Component
+  Campos: EmployeeComponent component, using GLib, int m_indexInSurgeries, float EXHAUSTED_WALK_SPEED, GameDBTweakableFloat entry, return vector2i2, Vector2i oppositeUseTile, Vector2i position, float NEED_CHECK_PERIOD, float num
+           ... y 15 más
+  Métodos: GetInteractionOrientationSelf, GetInteractionOrientation, IsBehind, GetWorkplaceUseDirection
+
+[BehaviorDoctor]
+  Archivo: BehaviorDoctor.cs
+  Hereda de: Behavior
+  Campos: GameDBEmployeeRole entry5, EmployeeComponent component, bool flag, using GLib, int correctlyDiagnosed, Vector2i randomFreePosition, GameDBEmployeeRole entry2, Room roomAt, int misdiagnosed, GameDBRoomType entry8
+           ... y 44 más
+  Props: CurrentPatient
+  Métodos: UpdatePatientsDoctorModifier, UpdateFinishedProcedure, TakeBackPatients, UpdateStateIdle, CanLeaveClosedDepartment, UpdateFulfilingNeeds, UpdateStateFillingFreeTime, UpdateStateGoingHome
+           ... y 19 más
+
+[BehaviorLabSpecialist]
+  Archivo: BehaviorLabSpecialist.cs
+  Hereda de: Behavior
+  Campos: EmployeeComponent component, bool flag, using GLib, Vector2i randomFreePosition, GameDBRoomType entry3, Room roomAt, int points, EquipmentListRules equipmentListRules, Room room, int num
+           ... y 29 más
+  Props: CurrentPatient
+  Métodos: SetProcedureTime, UpdateStateTakingSample, GoToWorkplace, UpdateStateGoingToStoreSampleFromPatient, UpdateStateGoingForSampleFromHospitalizedPatient, UpdateStateFulfillingNeeds, UpdateStateSampleFromPatientStored, UpdateFinishedProcedure
+           ... y 25 más
+
+[BehaviorNurse]
+  Archivo: BehaviorNurse.cs
+  Hereda de: Behavior
+  Campos: Vector2i currentTile2, EmployeeComponent component, Vector2i destinationTile, GameDBProcedure entry8, bool flag, Room room4, using GLib, Vector2i randomFreePosition, GameDBEmployeeRole entry2, Room roomAt
+           ... y 35 más
+  Props: CurrentPatient
+  Métodos: UpdateOverridenReturningStretcher, GoToWorkplace, UpdateStateDeliveringFood, UpdateStateFulfillingNeeds, UpdateFinishedProcedure, UpdateStateIdle, CanLeaveClosedDepartment, UpdateStatePatientCheckUp
+           ... y 19 más
+
+[BehaviorPatient]
+  Archivo: BehaviorPatient.cs
+  Hereda de: Behavior
+  Campos: string key, GameDBMedicalCondition randomValue, EmployeeComponent component, using GLib, Vector2f vector2f2, int points, GameDBSymptom entry, string text, int num, Vector2f vector2f3
+           ... y 133 más
+  Métodos: CancelPlannedTreatment, GoToWaitingRoom, ReleaseWatchingNurse, HasCriticalSurgeryPlanned, CountTreatedPatient, UpdateStateFulfillingNeeds, Die, UpdateStateGoingToWaitingRoom
+           ... y 142 más
+
+[Budget]
+  Archivo: Budget.cs
+  Campos: int m_totalMoneySpend, return true, return false, int m_loan, int LOAN_STEP, int MAX_LOAN, int m_currentBalance
+  Métodos: DecreaseLoan, IncreaseLoan, AllowsBuilding
+
+[CurrentHospitalStatus]
+  Archivo: CurrentHospitalStatus.cs
+  Campos: int m_visitorsWaitingForGiftShop, bool m_hadAnyActiveCharactersThisFrame, int m_patientsWaitingForPharmacy, int m_patientsWaitingForPharmacyLastFrame
+  Métodos: Reset
+
+[DailyStatistics]
+  Archivo: DailyStatistics.cs
+  Campos: int m_sentToOtherDepartment, int m_expensesAmbulance, int m_reputationModifierBudget, int m_profit, int m_incomeEvents, int m_reputationModifierPatients, int m_incorrectlyDiagnosedPatients, int m_deadPatients, int m_hospitalizationReleased, int m_treatedPatients
+           ... y 44 más
+  Métodos: ToStringNoBudget, Calculate, ValueToPluses, MergeFrom, ToStringShort
+
+[DayTime]
+  Archivo: DayTime.cs
+  Hereda de: Entity
+  Campos: bool onlyStart, bool flag, using GLib, float val2, DayTime sm_instance, double num, int num3, double currentTimeHours, double m_fastForwardTime, float num
+           ... y 13 más
+  Métodos: IsOpenForPatients, Reset, MultiUpdate, RealTimeSecondsToIngameTimeHours, InitInstance, SkipUntilMorning, GetDay, GetShift
+           ... y 18 más
+
+[DayTimePersistentData]
+  Archivo: DayTimePersistentData.cs
+  Campos: bool m_isNewDay, int m_lastAutosaveHour, int m_day, float m_rainDuration, double m_currentTimeHours, float m_rainStartHour
+
+[Department]
+  Archivo: Department.cs
+  Hereda de: Entity
+  Campos: GameDBEmployeeRole entry5, string key, EmployeeComponent component, EmployeeComponent component3, DepartmentPersistentData departmentPersistentData17, GameDBEmployeeRole entry7, bool m_criticalObservationPatientsCACHED, using GLib, return dailyStatistics, GameDBRoomType entry4
+           ... y 138 más
+  Métodos: GetHighestForcedSurgeryPriority, SetClosed, CheckBrokenRooms, GetColorForCategory, HasHospitalizationStaff, RemoveCharacter, GetActiveDeadPatientCount, HasWorkingRoom
+           ... y 71 más
+
+[DepartmentPersistentData]
+  Archivo: DepartmentPersistentData.cs
+  Campos: int m_waitingPatientCount, bool m_closed, bool m_locked, bool m_fullPharmacyReported, int m_createdDepartmentDoctors, int m_surgeries, using GLib, bool m_hospitalizationLocked, bool m_roomsValid, bool m_acceptsInpatients
+           ... y 7 más
+  Métodos: FillDressCodeColors
+
+[EmployeeComponent]
+  Archivo: EmployeeComponent.cs
+  Hereda de: GLib.Component
+  Campos: EmployeeComponent component, bool addToOverallLevel, Shift shift, bool flag, using GLib, Room roomAt, return centerObjectAt, string titleLocID, int num, int num2
+           ... y 37 más
+  Métodos: ShouldStartCommuting, SwitchDepartment, HasRole, ResetWorkspace, GetReservationText, GetAnyApplicableSkillLevel, HasAnySkill, HasWorkspaceForRole
+           ... y 55 más
+
+[GameDBDepartment]
+  Archivo: GameDBDepartment.cs
+  Hereda de: DatabaseEntry
+  Campos: string text3, return true, using GLib, using Lopital, private set, using UnityEngine, return num, string text, string text2, return false
+           ... y 2 más
+  Props: DiagnosisRoleIcon, TechnologistNameOverride, ForcedMobilityHDU, IconID, MinSurgeonsDay, Hidden, MinDoctorLevel, NoClinic
+         ... y 32 más
+  Métodos: GetOccurrenceRate, UpdateDiagnoses, CanHaveAnyRoom, GetWardForTags, AllowsRoom
+
+[GameDBTweakableInt]
+  Archivo: GameDBTweakableInt.cs
+  Hereda de: DatabaseEntry
+  Campos: private set
+  Props: Value
+
+[HiringManager]
+  Archivo: HiringManager.cs
+  Campos: Entity entity13, EmployeeComponent component, using GLib, Entity entity7, Entity entity3, Entity entity9, int num, Entity entity5, Shift m_shift, Entity entity19
+           ... y 23 más
+  Props: HiredCharacter
+  Métodos: GenerateAvailableCharacters, GenerateAllAvailableCharacters, Reset, OnDayStart, Hire, CreateEntityListSave, Load, DestroyAvailableCharacters
+
+[Hospital]
+  Archivo: Hospital.cs
+  Hereda de: Entity
+  Campos: int num10, DailyStatistics computedStatistics, int value3, EmployeeComponent component, bool flag, using GLib, int num3, int num, int num2, float value
+           ... y 52 más
+  Métodos: CheckCompleteHospitalization, HasDepartment, OnHospitalCloseForDayShift, CreateNew, HasEmergencyNightClinic, CountJanitors, GetPreviousStatistics, IsDepartmentSelected
+           ... y 70 más
+
+[HospitalConfiguration]
+  Archivo: HospitalConfiguration.cs
+  Campos: bool m_unlockAll, bool m_freeBuilding, bool m_deathEnabled
+
+[HospitalPersistentData]
+  Archivo: HospitalPersistentData.cs
+  Campos: bool m_pulsingHiddenSymptomControlled, using GLib, bool m_internalMedicinePopUpShowed, int m_hardCoreModelevel, float m_noPathPopupTimeCounter, Budget m_budget, bool m_openForPatients, bool m_noPathPopupReported, bool m_hiddenSymptomNumberControlled, Direction m_rotation
+           ... y 11 más
+
+[InsuranceManager]
+  Archivo: InsuranceManager.cs
+  Hereda de: Entity
+  Campos: return insuranceCompany, bool flag, using GLib, int DEBUG_mobileDiagnosesToday, int num, int i, int value, InsuranceManagerPersistentData m_state, return false, return num
+           ... y 10 más
+  Métodos: GetInsuranceCompany, UnContractInsuranceCompanies, Reset, SpawnPatients, HideInsuranceCompany, CalculatePatientCounts, ContractInsuranceCompany, UnlockRoom
+           ... y 22 más
+
+[StringTable]
+  Archivo: StringTable.cs
+  Campos: StringTableLanguage stringTableLanguage, string m_languageCode, using UnityEngine, string text, return text, StringTable sm_instance
+  Métodos: GetInstance, SwitchLanguage, LoadLanguages, GetCurrentLanguage, GetLocalizedText
+
+================================================================================
+TODAS LAS CLASES (607 total)
+--------------------------------------------------------------------------------
+           AchievementManager (5 fields, 7 methods)
+           AchievementPanelController (5 fields, 1 methods)
+           AchievementsController (8 fields, 3 methods)
+           Ambulance (34 fields, 35 methods)
+[PRIORITY] AmbulanceManager (21 fields, 19 methods)
+           AmbulanceManagerPersistentData (6 fields, 0 methods)
+           AmbulancePersistentData (14 fields, 0 methods)
+           AnalyticsManager (9 fields, 3 methods)
+           AnimModelComponent (25 fields, 25 methods)
+           AnimModelComponentPersistentData (17 fields, 0 methods)
+           AnimModelInstanceData (4 fields, 0 methods)
+           AnimTestSceneController (20 fields, 6 methods)
+           AnimatedModel8DirController (14 fields, 17 methods)
+           AnimatedModelRenderer (22 fields, 4 methods)
+           AnimatedObjectComponent (5 fields, 5 methods)
+           AnimatedObjectComponentPersistentData (6 fields, 0 methods)
+           AnimationPlaybackInstance (3 fields, 0 methods)
+           AnimationSetup (1 fields, 0 methods)
+           AnimationUsageChecker (2 fields, 1 methods)
+           ArchivedPatientComponent (2 fields, 0 methods)
+           ArchivedPatientComponentPersistentData (0 fields, 1 methods)
+           ArchivedPatientManager (5 fields, 5 methods)
+           AutopsyTable (16 fields, 12 methods)
+           AvailableCharacters (2 fields, 2 methods)
+           BannerPanelController (8 fields, 2 methods)
+           BedPositionsStaff (1 fields, 0 methods)
+[PRIORITY] Behavior (25 fields, 4 methods)
+           BehaviorAnimTest (6 fields, 0 methods)
+[PRIORITY] BehaviorDoctor (54 fields, 27 methods)
+           BehaviorDoctorPrototypeData (16 fields, 1 methods)
+           BehaviorJanitor (28 fields, 35 methods)
+           BehaviorJanitorStateData (17 fields, 0 methods)
+[PRIORITY] BehaviorLabSpecialist (39 fields, 33 methods)
+           BehaviorLabSpecialistData (10 fields, 0 methods)
+[PRIORITY] BehaviorNurse (45 fields, 27 methods)
+           BehaviorNursePrototypeData (8 fields, 0 methods)
+           BehaviorParamedic (5 fields, 6 methods)
+           BehaviorParamedicPersistentData (5 fields, 0 methods)
+[PRIORITY] BehaviorPatient (143 fields, 150 methods)
+           BehaviorPatientStateData (43 fields, 0 methods)
+           BehaviorPedestrian (4 fields, 7 methods)
+           BehaviorPedestrianPersistentData (4 fields, 0 methods)
+           BehaviorTemplate (5 fields, 3 methods)
+           BehaviorTemplatePersistentData (2 fields, 0 methods)
+           BehaviorTest (7 fields, 7 methods)
+           BehaviorTestPersistentData (3 fields, 0 methods)
+           BehaviorVisitor (18 fields, 22 methods)
+           BehaviorVisitorPersistentData (8 fields, 0 methods)
+           Blinker (6 fields, 3 methods)
+           BookmarkedCharacterManager (12 fields, 11 methods)
+           BookmarkedCharacterManagerPersistentData (1 fields, 0 methods)
+           BookmarkedCharacterPanelController (19 fields, 4 methods)
+           BookmarkedPortraitController (2 fields, 0 methods)
+           BoolArraySerializable (18 fields, 6 methods)
+           BoolFlagPanel (5 fields, 1 methods)
+[PRIORITY] Budget (7 fields, 3 methods)
+           BuildingModeButtonController (11 fields, 2 methods)
+           BuildingPanelController (60 fields, 52 methods)
+           ButtonGroupPanelController (2 fields, 3 methods)
+           CameraController (35 fields, 16 methods)
+           CampaignPanelController (1 fields, 2 methods)
+           CharacterEditorController (94 fields, 29 methods)
+           CharacterFilterController (10 fields, 6 methods)
+           CharacterFilterManager (2 fields, 2 methods)
+           CharacterListPanelController (9 fields, 3 methods)
+           CharacterPanelController (80 fields, 10 methods)
+           CharacterPanelPatientPanelController (41 fields, 16 methods)
+           CharacterPanelPatientsPanelController (16 fields, 3 methods)
+           CharacterPanelRolesPanelController (16 fields, 4 methods)
+           CharacterPanelRoomsPanelController (15 fields, 5 methods)
+           CharacterPanelSkillPanelController (35 fields, 8 methods)
+           CharacterPanelStatisticsPanelController (12 fields, 4 methods)
+           CharacterPanelVisitedPatientPanelController (10 fields, 3 methods)
+           CharacterPanelWorkPanelController (10 fields, 2 methods)
+           CharacterPersonalInfo (22 fields, 9 methods)
+           CharacterPersonalInfoComponent (3 fields, 3 methods)
+           CharacterRenderer (88 fields, 18 methods)
+           CheckBoxController (11 fields, 6 methods)
+           ClosablePanelController (2 fields, 1 methods)
+           Clothes (4 fields, 0 methods)
+           CollapsiblePanelController (16 fields, 14 methods)
+           CollectionUtils (1 fields, 0 methods)
+           CompositeObject (9 fields, 13 methods)
+           CompositeObjectPersistentData (7 fields, 1 methods)
+           CompositePanelController (13 fields, 12 methods)
+           ConfigurableKeyExtension (0 fields, 1 methods)
+           ConfirmCloseDepartmentController (4 fields, 1 methods)
+           ConfirmNewFloorController (8 fields, 2 methods)
+           ConfirmSendPatientHomeController (4 fields, 1 methods)
+           ControlledDoctorsPanelController (32 fields, 8 methods)
+           ControlledPatientPortraitSegmentController (17 fields, 6 methods)
+           CreateDepartmentPanelController (8 fields, 3 methods)
+           CreateDiagnosisListController (7 fields, 2 methods)
+           CreateScenarioController (24 fields, 8 methods)
+           CreditsController (4 fields, 3 methods)
+[PRIORITY] CurrentHospitalStatus (4 fields, 1 methods)
+           CursorTracker (2 fields, 2 methods)
+           DLCLevelScriptCampaign01 (16 fields, 9 methods)
+           DLCLevelScriptTutorial (21 fields, 15 methods)
+           DLCProcedureLoungeVisit (10 fields, 4 methods)
+           DLCProcedureRoomVisit (10 fields, 4 methods)
+           DLCProcedureScriptAutopsy (37 fields, 17 methods)
+           DLCProcedureScriptGiftShop (22 fields, 7 methods)
+           DLCProcedureScriptPharmacy (23 fields, 7 methods)
+           DLCProcedureTraining (52 fields, 5 methods)
+[PRIORITY] DailyStatistics (54 fields, 5 methods)
+           Database (12 fields, 8 methods)
+           DatabaseEntry (1 fields, 1 methods)
+           DatabaseEntryFactory (9 fields, 1 methods)
+           DatabaseEntryRef (4 fields, 1 methods)
+           DatabaseItem (19 fields, 0 methods)
+           DatabaseTable (0 fields, 0 methods)
+[PRIORITY] DayTime (23 fields, 26 methods)
+[PRIORITY] DayTimePersistentData (6 fields, 0 methods)
+           DebugControllerEngine (65 fields, 6 methods)
+           DebugInspectorController (10 fields, 5 methods)
+           DebugSettings (0 fields, 0 methods)
+[PRIORITY] Department (148 fields, 79 methods)
+           DepartmentEmployeePanelController (27 fields, 3 methods)
+           DepartmentHeadingController (6 fields, 0 methods)
+           DepartmentMaintenancePanelController (7 fields, 2 methods)
+           DepartmentManagementLogisticsHybridController (126 fields, 38 methods)
+           DepartmentNamingExceptions (1 fields, 0 methods)
+           DepartmentPanelController (26 fields, 7 methods)
+           DepartmentPatientPanelController (15 fields, 3 methods)
+[PRIORITY] DepartmentPersistentData (17 fields, 1 methods)
+           DepartmentRoomPanelController (16 fields, 3 methods)
+           DepartmentSwitcher (4 fields, 1 methods)
+           DepartmentTable (5 fields, 4 methods)
+           DepartmentValidationPanel (16 fields, 4 methods)
+           DependencyTreePanelController (2 fields, 1 methods)
+           DevelopmentOnlyObject (3 fields, 1 methods)
+           DiagnosesTable (21 fields, 15 methods)
+           DiagnosisPanelController (40 fields, 5 methods)
+           DoctorModePanelController (45 fields, 9 methods)
+           Door (10 fields, 5 methods)
+           DoorPersistentData (9 fields, 0 methods)
+           DoorPreview (6 fields, 0 methods)
+           DoorPreviewBlockingObject (2 fields, 0 methods)
+           DraggablePanelController (13 fields, 6 methods)
+           DressCodeCategoryPanelController (21 fields, 3 methods)
+           DressCodePanelController (5 fields, 2 methods)
+           EditNamePanelController (5 fields, 4 methods)
+           EditTextPanelController (4 fields, 4 methods)
+[PRIORITY] EmployeeComponent (47 fields, 63 methods)
+           EmployeeComponentPersistentData (23 fields, 0 methods)
+           EmployeesTable (37 fields, 24 methods)
+           EntityListSave (4 fields, 0 methods)
+           EntitySave (4 fields, 0 methods)
+           EquipmentPanelController (11 fields, 3 methods)
+           EventScriptCrash (17 fields, 6 methods)
+           EventScriptNaturalDisaster (21 fields, 8 methods)
+           EventScriptPandemic (17 fields, 6 methods)
+           EventScriptTest (7 fields, 0 methods)
+           ExaminationState (1 fields, 0 methods)
+           ExaminationsPanelController (31 fields, 7 methods)
+           Face (0 fields, 0 methods)
+           FakeMap (6 fields, 6 methods)
+           FakeOrigMap (4 fields, 3 methods)
+           FastPriorityQueue (18 fields, 15 methods)
+           FastPriorityQueueNode (0 fields, 0 methods)
+           FileList (17 fields, 9 methods)
+           FilePanelController (4 fields, 0 methods)
+           FilterButtonController (6 fields, 1 methods)
+           Floor (150 fields, 113 methods)
+           FloorClone (7 fields, 7 methods)
+           FloorData (3 fields, 0 methods)
+           FloorPersistentData (2 fields, 0 methods)
+           FloorRenderData (2 fields, 0 methods)
+           FoundationsLayer (4 fields, 1 methods)
+           FullscreenImageEffect (4 fields, 3 methods)
+           GameDBAchievement (1 fields, 0 methods)
+           GameDBAddon (3 fields, 0 methods)
+           GameDBAgeCategory (1 fields, 0 methods)
+           GameDBAnimatedModel8DirController (2 fields, 1 methods)
+           GameDBAnimatedModelTextureOverride (1 fields, 0 methods)
+           GameDBAnimationSet (3 fields, 1 methods)
+           GameDBAsset (3 fields, 0 methods)
+           GameDBAttachmentSlot (1 fields, 0 methods)
+           GameDBBodyType (1 fields, 0 methods)
+           GameDBCampaignLevel (2 fields, 0 methods)
+           GameDBCharacterFilter (1 fields, 0 methods)
+           GameDBClothes (1 fields, 0 methods)
+           GameDBClothingStyle (1 fields, 0 methods)
+           GameDBColor (0 fields, 0 methods)
+           GameDBColorRangeSettings (1 fields, 0 methods)
+           GameDBColorSet (1 fields, 0 methods)
+           GameDBCompositeObject (3 fields, 2 methods)
+           GameDBCompositeObjectPart (2 fields, 0 methods)
+           GameDBConnectedSlot (1 fields, 0 methods)
+[PRIORITY] GameDBDepartment (12 fields, 5 methods)
+           GameDBDepartmentRoomRequirement (2 fields, 0 methods)
+           GameDBDiagnosisOccurrence (1 fields, 0 methods)
+           GameDBDoor (1 fields, 0 methods)
+           GameDBEmployeeRole (1 fields, 0 methods)
+           GameDBEvent (1 fields, 0 methods)
+           GameDBEventVariation (1 fields, 0 methods)
+           GameDBExamination (5 fields, 0 methods)
+           GameDBFacialFeature (1 fields, 0 methods)
+           GameDBFacialFeatures (1 fields, 0 methods)
+           GameDBFloorType (1 fields, 1 methods)
+           GameDBGender (1 fields, 0 methods)
+           GameDBIngameTutorial (1 fields, 0 methods)
+           GameDBIngameTutorialPage (1 fields, 0 methods)
+           GameDBInsuranceCompany (1 fields, 0 methods)
+           GameDBInsuranceCompanyObjective (1 fields, 0 methods)
+           GameDBInsuranceCompanyRequirement (1 fields, 0 methods)
+           GameDBInsuranceCompanyReward (1 fields, 0 methods)
+           GameDBLoadingTip (1 fields, 0 methods)
+           GameDBLocalizedString (1 fields, 0 methods)
+           GameDBMedicalCondition (11 fields, 6 methods)
+           GameDBNeed (1 fields, 0 methods)
+           GameDBNotification (2 fields, 0 methods)
+           GameDBNotificationColor (3 fields, 0 methods)
+           GameDBObject (5 fields, 5 methods)
+           GameDBOccupation (1 fields, 0 methods)
+           GameDBPerk (1 fields, 0 methods)
+           GameDBPrefabObject (10 fields, 7 methods)
+           GameDBProcedure (8 fields, 0 methods)
+           GameDBProcedureCollapseTreatment (2 fields, 0 methods)
+           GameDBProcedureComplication (3 fields, 0 methods)
+           GameDBRace (1 fields, 0 methods)
+           GameDBRequiredObject (1 fields, 0 methods)
+           GameDBRoomEquipmentRequirement (2 fields, 0 methods)
+           GameDBRoomType (4 fields, 2 methods)
+           GameDBSatisfactionModifier (1 fields, 0 methods)
+           GameDBSchedule (1 fields, 0 methods)
+           GameDBSkill (1 fields, 0 methods)
+           GameDBSoundBus (1 fields, 0 methods)
+           GameDBSoundConfig (1 fields, 0 methods)
+           GameDBSoundEnvelope (1 fields, 0 methods)
+           GameDBSoundEvent (1 fields, 0 methods)
+           GameDBSpeechBubble (1 fields, 0 methods)
+           GameDBStatistic (1 fields, 0 methods)
+           GameDBStringTable (4 fields, 1 methods)
+           GameDBSymptom (6 fields, 0 methods)
+           GameDBSymptomRules (1 fields, 0 methods)
+           GameDBTextureOffset (1 fields, 0 methods)
+           GameDBTreatment (3 fields, 0 methods)
+           GameDBTweakableFloat (1 fields, 0 methods)
+[PRIORITY] GameDBTweakableInt (1 fields, 0 methods)
+           GameDBTweakableString (1 fields, 0 methods)
+           GameDBVoice (1 fields, 1 methods)
+           GameDBWall (1 fields, 0 methods)
+           GameDBWorldEvent (1 fields, 0 methods)
+           GameModePanelController (28 fields, 11 methods)
+           GameObjectManager (7 fields, 4 methods)
+           GameSave (26 fields, 6 methods)
+           GameSaveMetadata (1 fields, 0 methods)
+           GameSavePlayerData (6 fields, 0 methods)
+           GameSettings (10 fields, 3 methods)
+           GameTimeController (8 fields, 6 methods)
+           GaugeCircularController (7 fields, 4 methods)
+           GaugeController (8 fields, 2 methods)
+           GaugeIconsController (2 fields, 2 methods)
+           GenericFlag (4 fields, 1 methods)
+           GlobalEvent (4 fields, 0 methods)
+           GlobalEventManager (2 fields, 1 methods)
+           GlobalScript (6 fields, 5 methods)
+           GlobalScriptManager (10 fields, 17 methods)
+           GlobalScriptObjective (0 fields, 0 methods)
+           GlobalScriptPersistentData (7 fields, 0 methods)
+           Grid (8 fields, 7 methods)
+           GridComponent (2 fields, 2 methods)
+           GridComponentPersistentData (2 fields, 0 methods)
+           HardCoreModePanelController (13 fields, 5 methods)
+           HideOnAwakeController (1 fields, 1 methods)
+           HiringCardCharacterPanelController (33 fields, 8 methods)
+[PRIORITY] HiringManager (33 fields, 8 methods)
+           HiringPanelController (80 fields, 25 methods)
+[PRIORITY] Hospital (62 fields, 78 methods)
+[PRIORITY] HospitalConfiguration (3 fields, 0 methods)
+           HospitalManagementAmbulanceController (9 fields, 3 methods)
+           HospitalManagementAmbulancesController (9 fields, 3 methods)
+           HospitalManagementBudgetController (33 fields, 6 methods)
+           HospitalManagementDepartmentBudget (8 fields, 0 methods)
+           HospitalManagementDepartmentInfoController (17 fields, 3 methods)
+           HospitalManagementDepartmentStatisticsController (50 fields, 11 methods)
+           HospitalManagementDepartmentsController (9 fields, 4 methods)
+           HospitalManagementInsuranceCompanyController (26 fields, 2 methods)
+           HospitalManagementInsuranceController (20 fields, 8 methods)
+           HospitalManagementNewDepartmentController (22 fields, 2 methods)
+           HospitalManagementPanelController (30 fields, 9 methods)
+           HospitalManagementStatisticsController (6 fields, 2 methods)
+           HospitalMod (2 fields, 0 methods)
+[PRIORITY] HospitalPersistentData (21 fields, 0 methods)
+           HospitalVisit (1 fields, 0 methods)
+           HospitalizationComponent (77 fields, 124 methods)
+           HospitalizationComponentPersistentData (34 fields, 0 methods)
+           HoverTooltipDelay (3 fields, 6 methods)
+           ID (6 fields, 5 methods)
+           IconButtonController (18 fields, 15 methods)
+           IconController (7 fields, 4 methods)
+           IconManager (50 fields, 5 methods)
+           InGameMenuController (93 fields, 31 methods)
+           IngameNotification (8 fields, 2 methods)
+           InputAxisHelper (7 fields, 1 methods)
+           InspectorDebugController (1 fields, 2 methods)
+           InsuranceCompany (111 fields, 45 methods)
+[PRIORITY] InsuranceManager (20 fields, 30 methods)
+           InsuranceManagerPersistentData (15 fields, 5 methods)
+           IsometricCameraUtils (5 fields, 11 methods)
+           IsometricChunkHelper (1 fields, 2 methods)
+           LabProcedure (11 fields, 8 methods)
+           LabProcedureManager (10 fields, 7 methods)
+           LabProcedurePersistentData (7 fields, 0 methods)
+           LevelButtonController (6 fields, 2 methods)
+           LevelScriptBenchmark (14 fields, 0 methods)
+           LevelScriptCampaign01 (31 fields, 14 methods)
+           LevelScriptCampaign02 (31 fields, 13 methods)
+           LevelScriptCampaign03 (17 fields, 12 methods)
+           LevelScriptChallenge (20 fields, 4 methods)
+           LevelScriptTutorial01 (21 fields, 18 methods)
+           LevelScriptTutorial01a (7 fields, 7 methods)
+           LevelScriptTutorial01b (26 fields, 18 methods)
+           LevelScriptTutorial02 (46 fields, 38 methods)
+           LevelScriptTutorial03 (78 fields, 63 methods)
+           LevelScriptTutorial03v2 (76 fields, 63 methods)
+           LevelScriptTutorial03v3 (78 fields, 56 methods)
+           LevelScriptTutorial04 (22 fields, 16 methods)
+           Light2D (5 fields, 1 methods)
+           LightArea (3 fields, 0 methods)
+           LightMap2D (15 fields, 4 methods)
+           LightMap2DUnity (4 fields, 3 methods)
+           LightMap2DUpdateJob (3 fields, 0 methods)
+           LimitedTextField (4 fields, 2 methods)
+           LoadingTipController (18 fields, 8 methods)
+           LocalizedTextController (5 fields, 2 methods)
+           LogisticsBedPanelController (8 fields, 4 methods)
+           LogisticsUIController (53 fields, 14 methods)
+           LogisticsWorkspacePanelController (68 fields, 15 methods)
+           LopitalEntityFactory (41 fields, 20 methods)
+           MainPanelController (50 fields, 6 methods)
+           MapEditorController (86 fields, 62 methods)
+           MapEditorUIController (294 fields, 108 methods)
+           MapList (15 fields, 9 methods)
+           MapLogisticsLayer (0 fields, 1 methods)
+           MapPanelController (9 fields, 0 methods)
+           MapPersistentData (30 fields, 8 methods)
+           MapRenderer (128 fields, 29 methods)
+           MapScriptInterface (100 fields, 90 methods)
+           MedicalCondition (40 fields, 50 methods)
+           MeshData (3 fields, 0 methods)
+           MessageLevelPanel (9 fields, 1 methods)
+           Messages (17 fields, 0 methods)
+           Mood (3 fields, 0 methods)
+           MoodComponent (24 fields, 21 methods)
+           MovedAttachment (4 fields, 0 methods)
+           Need (4 fields, 3 methods)
+           NeedLevel (1 fields, 0 methods)
+           NeedsFactory (1 fields, 2 methods)
+           NoDLCLauncher (1 fields, 1 methods)
+           NotificationManager (26 fields, 16 methods)
+           NotificationManagerPersistentData (0 fields, 0 methods)
+           NotificationMessage (15 fields, 1 methods)
+           NotificationMessagePanelController (8 fields, 1 methods)
+           NotificationPanelController (25 fields, 9 methods)
+           ObjectMover (15 fields, 10 methods)
+           ObjectRenderer (101 fields, 41 methods)
+           ObjectiveCompleteHospitalization (3 fields, 0 methods)
+           ObjectiveCurePatient (1 fields, 0 methods)
+           ObjectiveCurePatients (4 fields, 0 methods)
+           ObjectiveEquipRoom (0 fields, 0 methods)
+           ObjectiveHireEmployee (3 fields, 0 methods)
+           ObjectiveMantainHighIncome (3 fields, 0 methods)
+           ObjectiveMantainPrestige (3 fields, 0 methods)
+           ObjectivePlaceRoom (1 fields, 0 methods)
+           ObjectiveStabilizePatient (2 fields, 0 methods)
+           ObjectiveTreatPatientsPercentage (3 fields, 0 methods)
+           OptionsController (9 fields, 4 methods)
+           OptionsListController (8 fields, 3 methods)
+           OptionsMessageLevelController (4 fields, 1 methods)
+           OptionsMessagesController (9 fields, 4 methods)
+           ParkingEditorUtils (10 fields, 4 methods)
+           PatientCircularGraphController (16 fields, 1 methods)
+           PatientGraphController (11 fields, 1 methods)
+           PatientSpawnSlot (2 fields, 0 methods)
+           PatientsOfADoctor (1 fields, 0 methods)
+           PatientsTable (36 fields, 33 methods)
+           Perk (1 fields, 0 methods)
+           PerkComponent (2 fields, 2 methods)
+           PerkPanelController (12 fields, 2 methods)
+           PerkSet (19 fields, 10 methods)
+           PersonalInfoPanelController (43 fields, 4 methods)
+           PlannedExaminationState (3 fields, 0 methods)
+           PlannedTreatmentState (3 fields, 0 methods)
+           PlatformManager (7 fields, 10 methods)
+           PlayerProfile (10 fields, 20 methods)
+           PlayerStatistics (5 fields, 6 methods)
+           PopupPanelController (30 fields, 8 methods)
+           PortraitBubble (2 fields, 0 methods)
+           PortraitIconData (2 fields, 0 methods)
+           PortraitManager (9 fields, 6 methods)
+           PortraitPanelController (2 fields, 2 methods)
+           PortraitSlot (17 fields, 4 methods)
+           PossibleDiagnosis (2 fields, 0 methods)
+           Prefab (60 fields, 10 methods)
+           PrefabInstance (8 fields, 3 methods)
+           PrefabInstancePersistentData (4 fields, 0 methods)
+           PrefabManager (18 fields, 8 methods)
+           PrefabPersistentData (2 fields, 0 methods)
+           PrefabRenderer (33 fields, 7 methods)
+           PrefabRoom (3 fields, 0 methods)
+           PrefabRoomButtonController (3 fields, 1 methods)
+           PrefabTile (5 fields, 0 methods)
+           PrefabTileObject (5 fields, 0 methods)
+           PrefabTileObjects (10 fields, 1 methods)
+           PrefabTileWalls (11 fields, 0 methods)
+           PrestigeNameGaugeController (4 fields, 1 methods)
+           ProcedureComponent (102 fields, 57 methods)
+           ProcedureComponentPersistentData (4 fields, 0 methods)
+           ProcedureManager (5 fields, 9 methods)
+           ProcedurePanelController (11 fields, 2 methods)
+           ProcedureQueue (12 fields, 16 methods)
+           ProcedureScene (6 fields, 4 methods)
+           ProcedureSceneFactory (60 fields, 7 methods)
+           ProcedureScript (29 fields, 24 methods)
+           ProcedureScriptCollapse (81 fields, 44 methods)
+           ProcedureScriptControlCallPatient (4 fields, 0 methods)
+           ProcedureScriptControlDoctorCallsPatient (13 fields, 6 methods)
+           ProcedureScriptControlDoctorsRounds (14 fields, 3 methods)
+           ProcedureScriptControlHopitalizedFreeTime (19 fields, 12 methods)
+           ProcedureScriptControlHopitalizedLyingFreeTime (22 fields, 14 methods)
+           ProcedureScriptControlNurseDeliveringFood (15 fields, 7 methods)
+           ProcedureScriptControlNurseDeliveringMedicine (19 fields, 8 methods)
+           ProcedureScriptControlNurseFreeTime (17 fields, 9 methods)
+           ProcedureScriptControlNursePatientCare (30 fields, 9 methods)
+           ProcedureScriptDoctorFilingReports (6 fields, 0 methods)
+           ProcedureScriptExaminationAngiography (33 fields, 13 methods)
+           ProcedureScriptExaminationDoctorsInterview (28 fields, 11 methods)
+           ProcedureScriptExaminationGeneral (48 fields, 25 methods)
+           ProcedureScriptExaminationGeneralEquipment (56 fields, 28 methods)
+           ProcedureScriptExaminationOptionalEquipment (51 fields, 28 methods)
+           ProcedureScriptExaminationPhysicalChest (40 fields, 18 methods)
+           ProcedureScriptExaminationRadiology (41 fields, 17 methods)
+           ProcedureScriptExaminationReception (13 fields, 3 methods)
+           ProcedureScriptExaminationReceptionFast (16 fields, 6 methods)
+           ProcedureScriptExaminationSmallEquipment (45 fields, 25 methods)
+           ProcedureScriptExaminationSpecialEquipment (49 fields, 28 methods)
+           ProcedureScriptExaminationStatLab (2 fields, 0 methods)
+           ProcedureScriptExaminationTemplate (4 fields, 0 methods)
+           ProcedureScriptExaminationUrineAnalysis (52 fields, 29 methods)
+           ProcedureScriptExaminationVisualTest (22 fields, 8 methods)
+           ProcedureScriptExaminationXray (50 fields, 24 methods)
+           ProcedureScriptNeedBladder (17 fields, 8 methods)
+           ProcedureScriptNeedBoredom (10 fields, 0 methods)
+           ProcedureScriptNeedHunger (8 fields, 2 methods)
+           ProcedureScriptPersistentData (6 fields, 2 methods)
+           ProcedureScriptStaffLunch (16 fields, 7 methods)
+           ProcedureScriptStatLabResult (13 fields, 6 methods)
+           ProcedureScriptStatLabSample (13 fields, 6 methods)
+           ProcedureScriptTreatmentPills (7 fields, 4 methods)
+           ProcedureScriptTreatmentPrescription (18 fields, 5 methods)
+           ProcedureScriptTreatmentProcedure (61 fields, 30 methods)
+           ProcedureScriptTreatmentReceipt (36 fields, 12 methods)
+           ProcedureScriptTreatmentRestAtHome (2 fields, 1 methods)
+           ProcedureScriptTreatmentResuscitation (20 fields, 5 methods)
+           ProcedureScriptTreatmentStabilization (31 fields, 9 methods)
+           ProcedureScriptTreatmentStabilizationICU (21 fields, 3 methods)
+           ProcedureScriptTreatmentSurgery (116 fields, 52 methods)
+           ProcedureScriptTreatmentSurgeryFracture (122 fields, 59 methods)
+           ProcedureScriptTreatmentSurgeryFractureLegs (112 fields, 59 methods)
+           ProcedureScriptTreatmentSurgeryLaparoEndo (120 fields, 55 methods)
+           ProcedureScriptTreatmentSurgeryLigiCauterization (97 fields, 46 methods)
+           ProcedureScriptTreatmentSurgeryNeurology (122 fields, 58 methods)
+           ProcedureScriptTreatmentTemplate (4 fields, 1 methods)
+           ProfitGraphController (18 fields, 2 methods)
+           PropComponent (2 fields, 0 methods)
+           PropComponentPersistentData (1 fields, 0 methods)
+           RendererObject (8 fields, 3 methods)
+           RequiredEquipment (1 fields, 0 methods)
+           Room (51 fields, 47 methods)
+           RoomData (8 fields, 1 methods)
+           RoomItemController (6 fields, 1 methods)
+           RoomPanelController (16 fields, 5 methods)
+           RoomPersistentData (14 fields, 0 methods)
+           RoomRenderer (39 fields, 11 methods)
+           RoomSegment (3 fields, 4 methods)
+           RoomUndoObject (5 fields, 9 methods)
+           RouteVisualizer (15 fields, 3 methods)
+           SaveLoadPanelController (48 fields, 10 methods)
+           ScheduleExaminationController (12 fields, 4 methods)
+           SchedulePanelController (9 fields, 3 methods)
+           SegmentController (46 fields, 19 methods)
+           SegmentItemFactory (3 fields, 0 methods)
+           SegmentItemIconTextTextIconController (4 fields, 1 methods)
+           SegmentItemPercentageController (4 fields, 2 methods)
+           SegmentedPanelController (14 fields, 5 methods)
+           SelectCharacterFloatingController (32 fields, 12 methods)
+           SelectDepartmentFloatingController (15 fields, 8 methods)
+           SelectDepartmentIconPanelController (21 fields, 14 methods)
+           SelectSpecializationFloatingController (16 fields, 6 methods)
+           SettingsManager (8 fields, 3 methods)
+           SimplePool (7 fields, 4 methods)
+           Skill (6 fields, 4 methods)
+           SkillLevelSegmentController (8 fields, 1 methods)
+           SkillSet (15 fields, 16 methods)
+           SlideComponent (12 fields, 7 methods)
+           SlideComponentPersistentData (5 fields, 0 methods)
+           SliderPanel (9 fields, 1 methods)
+           SoundSettings (1 fields, 1 methods)
+           SpeechComponent (3 fields, 7 methods)
+           SpeechComponentPersistentData (4 fields, 0 methods)
+           SplashScreenController (5 fields, 1 methods)
+           StaffGraphController (24 fields, 1 methods)
+           StatisticsPanelController (17 fields, 4 methods)
+           SteamCloudSaveManager (13 fields, 5 methods)
+           SteamManager (8 fields, 6 methods)
+           SteamWorkshopManager (33 fields, 14 methods)
+           SteamWorkshopUploadController (29 fields, 6 methods)
+           StreamingAssetManager (35 fields, 26 methods)
+           StretcherComponent (38 fields, 22 methods)
+           StretcherComponentPersistentData (14 fields, 0 methods)
+[PRIORITY] StringTable (6 fields, 5 methods)
+           StringTableLanguage (2 fields, 0 methods)
+           SurgeryTable (19 fields, 9 methods)
+           Symptom (21 fields, 5 methods)
+           SymptomsPanelController (26 fields, 5 methods)
+           SymptomsTable (20 fields, 15 methods)
+           TabbedPaneController (3 fields, 1 methods)
+           TableController (24 fields, 15 methods)
+           TableItem (5 fields, 4 methods)
+           TableItemButtonPortrait (1 fields, 0 methods)
+           TableItemButtonText (1 fields, 0 methods)
+           TableItemIcon (1 fields, 0 methods)
+           TableItemIconButton (1 fields, 0 methods)
+           TableItemIconList (3 fields, 2 methods)
+           TableItemIconTextMedium (2 fields, 0 methods)
+           TableItemIconTextSmall (2 fields, 0 methods)
+           TableItemLevelDoctor (1 fields, 0 methods)
+           TableItemStars (1 fields, 0 methods)
+           TableItemText (2 fields, 0 methods)
+           TableRow (6 fields, 5 methods)
+           TextureScale (18 fields, 6 methods)
+           Tile (16 fields, 4 methods)
+           TileObject (52 fields, 52 methods)
+           TileObjectPersistentData (18 fields, 1 methods)
+           TileObjectPreview (10 fields, 0 methods)
+           TileObjects (17 fields, 14 methods)
+           TileObjectsPersistentData (9 fields, 4 methods)
+           TileTextureHelper (26 fields, 35 methods)
+           TileWalls (44 fields, 4 methods)
+           TimeHMS (3 fields, 1 methods)
+           TitleScreenCampaignController (2 fields, 1 methods)
+           TitleScreenCheckbox (3 fields, 0 methods)
+           TitleScreenController (27 fields, 9 methods)
+           TitleScreenLanguagePanelController (10 fields, 2 methods)
+           TitleScreenMenuController (21 fields, 6 methods)
+           TitleScreenNewGameController (35 fields, 6 methods)
+           TitleScreenOptionsController (6 fields, 1 methods)
+           TitleScreenSandboxController (5 fields, 3 methods)
+           TooltipAvailabilityCheck (5 fields, 1 methods)
+           TooltipBase (4 fields, 3 methods)
+           TooltipCompositeObject (4 fields, 1 methods)
+           TooltipDepartmentStatus (8 fields, 1 methods)
+           TooltipDiagnosis (15 fields, 1 methods)
+           TooltipDoor (4 fields, 1 methods)
+           TooltipEvents (4 fields, 1 methods)
+           TooltipExamination (19 fields, 2 methods)
+           TooltipExaminationLegend (12 fields, 1 methods)
+           TooltipFloor (4 fields, 1 methods)
+           TooltipHeadingIconSmallTextController (5 fields, 1 methods)
+           TooltipHeadingIconTextController (5 fields, 1 methods)
+           TooltipManager (32 fields, 3 methods)
+           TooltipObject (4 fields, 1 methods)
+           TooltipPatient (21 fields, 1 methods)
+           TooltipPerks (5 fields, 1 methods)
+           TooltipPrefabObject (6 fields, 1 methods)
+           TooltipPrestige (33 fields, 2 methods)
+           TooltipPrestigeDepartment (13 fields, 1 methods)
+           TooltipRoom (5 fields, 1 methods)
+           TooltipStaff (23 fields, 2 methods)
+           TooltipStatic (1 fields, 1 methods)
+           TooltipSymptom (13 fields, 1 methods)
+           TooltipSymptomLegend (14 fields, 1 methods)
+           TooltipText (4 fields, 2 methods)
+           TooltipTextList (7 fields, 1 methods)
+           TooltipTreatment (25 fields, 2 methods)
+           TooltipTreatmentLegend (10 fields, 1 methods)
+           TooltipWall (4 fields, 1 methods)
+           TrainingData (2 fields, 1 methods)
+           TreatmentPanelController (27 fields, 10 methods)
+           TreatmentState (1 fields, 0 methods)
+           TutorialController (204 fields, 31 methods)
+           TutorialControllerPersistentData (18 fields, 0 methods)
+           TutorialInGameListController (8 fields, 3 methods)
+           UIFactory (3 fields, 3 methods)
+           UILineRenderer (21 fields, 3 methods)
+           UIManager (16 fields, 14 methods)
+           UISettings (106 fields, 1 methods)
+           UISoundManager (23 fields, 11 methods)
+           UIStateManager (3 fields, 3 methods)
+           UndoManager (11 fields, 8 methods)
+           UseComponent (8 fields, 12 methods)
+           UseComponentPersistentData (7 fields, 0 methods)
+           UserCreatedScenario (0 fields, 0 methods)
+           VersionTextController (4 fields, 1 methods)
+           VideoToTexture (3 fields, 2 methods)
+           ViewModeController (3 fields, 1 methods)
+           ViewSettings (1 fields, 1 methods)
+           WalkComponent (58 fields, 47 methods)
+           WalkComponentPersistentData (22 fields, 0 methods)
+           WalkMidpoint (3 fields, 0 methods)
+           WallOverlay (6 fields, 0 methods)
+           WallRenderer (77 fields, 36 methods)
+           WorldEventManager (13 fields, 14 methods)
+           WorldEventManagerPersistentData (3 fields, 0 methods)

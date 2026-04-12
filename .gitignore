@@ -1,0 +1,35 @@
+# ── Compilación C# ──────────────────────────────────────────────────────────
+bin/
+obj/
+*.user
+*.suo
+.vs/
+
+# ── Python ───────────────────────────────────────────────────────────────────
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.benchmarks/
+.ruff_cache/
+
+# ── Virtual environment ───────────────────────────────────────────────────────
+.venv/
+
+# ── Datos del juego (NO subir - contienen rutas locales / datos de partida) ──
+hospital_state.json
+economic_ia_snapshot.json
+
+# ── Binarios del juego (no necesarios en el repo) ────────────────────────────
+Assembly-CSharp.dll/
+*.dll
+
+# ── IDE / Editor ─────────────────────────────────────────────────────────────
+.vscode/
+*.code-workspace
+
+# ── Archivos temporales ───────────────────────────────────────────────────────
+*.tmp
+*.log
+Thumbs.db
