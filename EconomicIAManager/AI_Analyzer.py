@@ -95,8 +95,10 @@ class HospitalAnalyzer:
             
             # === ANÁLISIS DE SATISFACCIÓN ===
             # Solo alertar si hay pacientes ya tratados (satisfaction 0.0 con 0 tratados = aún no hay dato real)
+            quality_issue_raised = False
             if treated > 0 and satisfaction < self.thresholds['satisfaction_low']:
                 if dead > 0:
+                    quality_issue_raised = True
                     recommendations.append({
                         'dept': dept_name,
                         'priority': 'CRITICAL',
@@ -142,7 +144,8 @@ class HospitalAnalyzer:
                     })
             
             # === ANÁLISIS DE MORTALIDAD ===
-            if dead > 0:
+            # Skip if QUALITY_ISSUE was already raised for this dept (same root cause, avoids duplicate critical)
+            if dead > 0 and not quality_issue_raised:
                 recommendations.append({
                     'dept': dept_name,
                     'priority': 'CRITICAL',
@@ -284,7 +287,7 @@ def generate_dashboard_report(analyzer, hospital_data):
             'timestamp': datetime.now().isoformat()
         }
     
-    except (IOError, json.JSONDecodeError):
+    except Exception:
         return {
             'critical_count': 0,
             'high_count': 0,

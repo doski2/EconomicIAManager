@@ -7,6 +7,7 @@ namespace EconomicIAManager.Models
         public long hospital_balance { get; set; }
         public string game_time { get; set; }
         public float precise_hour { get; set; }
+        public int day_number { get; set; }
         public int pharmacy_waiting { get; set; }  // v1.9.6: pacientes esperando en farmacia
         public List<int> load_history { get; set; }
         public List<DepartmentData> departments { get; set; }
@@ -47,7 +48,7 @@ namespace EconomicIAManager.Models
         public string critical_patient_id { get; set; }
 
         // Estadísticas Diarias (v1.8.0-1.9.3)
-        public int income_today { get; set; }
+        public long income_today { get; set; }
         public long wages_today { get; set; }
         public int treated_today { get; set; }
         public int untreated_today { get; set; }

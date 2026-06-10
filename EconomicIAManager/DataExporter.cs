@@ -9,7 +9,7 @@ namespace EconomicIAManager
 {
     public static class DataExporter
     {
-        public static HospitalSnapshot CaptureState()
+        public static HospitalSnapshot CaptureState(float abandonThreshold = 6.0f)
         {
             try {
                 Hospital hospital = Hospital.Instance;
@@ -30,7 +30,7 @@ namespace EconomicIAManager
                     snap.pharmacy_waiting = (pharmObj != null) ? Convert.ToInt32(pharmObj) : 0;
                 }
 
-                // 2. Tiempo
+                // 2. Tiempo y número de día
                 DayTime dt = DayTime.Instance;
                 if (dt != null) {
                     object timeObj = ReflectionHelper.GetFieldValue(dt, "m_persistentData");
@@ -38,11 +38,13 @@ namespace EconomicIAManager
                         object rawHours = ReflectionHelper.GetFieldValue(timeObj, "m_currentTimeHours");
                         if (rawHours != null) {
                             double totalHours = Convert.ToDouble(rawHours);
-                            int h = (int)Math.Floor(totalHours);
-                            int m = (int)Math.Floor((totalHours - h) * 60);
+                            int h = (int)Math.Floor(totalHours) % 24;
+                            int m = (int)Math.Floor((totalHours - Math.Floor(totalHours)) * 60);
                             snap.game_time = string.Format("{0:00}:{1:00}", h, m);
                             snap.precise_hour = (float)totalHours;
                         }
+                        object dayNum = ReflectionHelper.GetFieldValue(timeObj, "m_day");
+                        if (dayNum != null) snap.day_number = Convert.ToInt32(dayNum);
                     }
                 }
 
@@ -97,15 +99,21 @@ namespace EconomicIAManager
 
                                 if (waitObj != null) {
                                     float waitValue = (float)Convert.ToDouble(waitObj);
-                                    // Convertir de minutos a horas (el juego usa minutos)
-                                    float waitInHours = waitValue / 60f;
-                                    
-                                    totalWaitTime += waitInHours;
-                                    waitingPatients++;
-                                    
-                                    if (waitInHours > d.max_wait_time) {
-                                        d.max_wait_time = waitInHours;
-                                        d.critical_patient_id = entity.ToString(); 
+                                    // Only count patients actively waiting (waitValue > 0)
+                                    if (waitValue > 0f) {
+                                        // Convert from minutes to hours (game uses minutes)
+                                        float waitInHours = waitValue / 60f;
+
+                                        totalWaitTime += waitInHours;
+                                        waitingPatients++;
+
+                                        if (waitInHours > d.max_wait_time) {
+                                            d.max_wait_time = waitInHours;
+                                            // Try to get a meaningful patient identifier
+                                            object nameObj = ReflectionHelper.GetFieldValue(entity, "m_name");
+                                            if (nameObj == null) nameObj = ReflectionHelper.GetFieldValue(entity, "m_entityId");
+                                            d.critical_patient_id = (nameObj != null) ? nameObj.ToString() : "PAT_" + entity.GetHashCode();
+                                        }
                                     }
                                 }
                             }
@@ -126,21 +134,16 @@ namespace EconomicIAManager
                         object stats = ReflectionHelper.GetFieldValue(pData, "m_todaysStatistics");
                         if (stats != null) {
                             try {
+                                // Sum each income component independently so a single null does not zero the total
                                 object incClinicObj = ReflectionHelper.GetFieldValue(stats, "m_incomeClinic");
-                                object incHospObj = ReflectionHelper.GetFieldValue(stats, "m_incomeHospitalization");
-                                if (incClinicObj != null && incHospObj != null) {
-                                    int incClinic = Convert.ToInt32(incClinicObj);
-                                    int incHosp = Convert.ToInt32(incHospObj);
-                                    d.income_today = incClinic + incHosp;
-                                }
-                                
+                                object incHospObj   = ReflectionHelper.GetFieldValue(stats, "m_incomeHospitalization");
+                                d.income_today = (incClinicObj != null ? Convert.ToInt64(incClinicObj) : 0L)
+                                              + (incHospObj   != null ? Convert.ToInt64(incHospObj)   : 0L);
+
                                 object wageClinicObj = ReflectionHelper.GetFieldValue(stats, "m_wagesClinic");
-                                object wageHospObj = ReflectionHelper.GetFieldValue(stats, "m_wagesHospitalization");
-                                if (wageClinicObj != null && wageHospObj != null) {
-                                    long wageClinic = Convert.ToInt64(wageClinicObj);
-                                    long wageHosp = Convert.ToInt64(wageHospObj);
-                                    d.wages_today = wageClinic + wageHosp;
-                                }
+                                object wageHospObj   = ReflectionHelper.GetFieldValue(stats, "m_wagesHospitalization");
+                                d.wages_today = (wageClinicObj != null ? Convert.ToInt64(wageClinicObj) : 0L)
+                                             + (wageHospObj   != null ? Convert.ToInt64(wageHospObj)   : 0L);
                                 
                                 object treatedObj = ReflectionHelper.GetFieldValue(stats, "m_treatedPatients");
                                 if (treatedObj != null) {
@@ -200,7 +203,7 @@ namespace EconomicIAManager
                         
                         d.ratio = (d.clinical_staff > 0) ? (float)d.patients / d.clinical_staff : (float)d.patients;
                         
-                        if (d.max_wait_time > 6.0f) d.status = "CRITICAL_WAIT";
+                        if (d.max_wait_time > abandonThreshold) d.status = "CRITICAL_WAIT";
                         else d.status = (d.ratio > 3.0f) ? "OVERLOADED" : "OK";
 
                         snap.departments.Add(d);
@@ -372,6 +375,41 @@ namespace EconomicIAManager
                             d.health_status = "GOOD";
                         }
 
+                        // Per-room end-of-day statistics (notas tareas.txt)
+                        d.rooms = new List<RoomDailySummary>();
+                        try {
+                            IList rooms = ReflectionHelper.GetFieldValue(pData, "m_rooms") as IList;
+                            if (rooms == null) rooms = ReflectionHelper.GetFieldValue(deptObj, "m_rooms") as IList;
+                            if (rooms != null) {
+                                foreach (object roomObj in rooms) {
+                                    if (roomObj == null) continue;
+                                    RoomDailySummary room = new RoomDailySummary();
+                                    object rNameObj = ReflectionHelper.GetFieldValue(roomObj, "m_name");
+                                    if (rNameObj == null) rNameObj = ReflectionHelper.GetFieldValue(roomObj, "m_id");
+                                    room.name = (rNameObj != null) ? rNameObj.ToString() : "Room";
+
+                                    object rStats = ReflectionHelper.GetFieldValue(roomObj, "m_todaysStatistics");
+                                    if (rStats != null) {
+                                        object rTreated = ReflectionHelper.GetFieldValue(rStats, "m_treatedPatients");
+                                        object rDead    = ReflectionHelper.GetFieldValue(rStats, "m_deadPatients");
+                                        object rSat     = ReflectionHelper.GetFieldValue(rStats, "m_averageSatisfactionPatients");
+                                        room.patients_treated = (rTreated != null) ? Convert.ToInt32(rTreated) : 0;
+                                        room.patients_dead    = (rDead    != null) ? Convert.ToInt32(rDead)    : 0;
+                                        if (rSat != null) {
+                                            float satVal = (float)Convert.ToDouble(rSat);
+                                            room.satisfaction = float.IsNaN(satVal) ? 0f : satVal;
+                                        }
+                                    }
+                                    room.status = (room.patients_dead > 0) ? "CRITICAL"
+                                                : (room.satisfaction < 0.4f && room.patients_treated > 0) ? "WARNING"
+                                                : "OK";
+                                    d.rooms.Add(room);
+                                }
+                            }
+                        } catch (Exception ex) {
+                            if (Plugin.Log != null) Plugin.Log.LogWarning("Room stats error: " + ex.Message);
+                        }
+
                         summary.departments.Add(d);
 
                         // Acumular en overall
@@ -384,7 +422,9 @@ namespace EconomicIAManager
                     }
                 }
 
-                summary.overall.daily_profit = summary.overall.total_income - summary.overall.total_wages - summary.overall.total_expenses;
+                // expenses_total already includes wages_clinic + wages_hospitalization,
+                // so subtracting wages again would double-count them.
+                summary.overall.daily_profit = summary.overall.total_income - summary.overall.total_expenses;
                 return summary;
 
             } catch (Exception e) {

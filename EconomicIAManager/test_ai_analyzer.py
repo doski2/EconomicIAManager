@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Tests unitarios para AI_Analyzer.py - EconomicIAManager v1.9.6
+Tests unitarios para AI_Analyzer.py - EconomicIAManager v1.9.5
 Ejecutar con: python -m pytest test_ai_analyzer.py -v
 """
 import sys

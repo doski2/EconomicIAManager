@@ -3,8 +3,8 @@
     <TargetFramework>net35</TargetFramework>
     <AssemblyName>EconomicIAManager</AssemblyName>
     <Description>AI Economic Manager for Project Hospital</Description>
-    <Version>1.7.1</Version>
-    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Version>1.9.5</Version>
+    <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
     <LangVersion>3</LangVersion>
     <OutputPath>$(ProjectDir)\bin\$(Configuration)\</OutputPath>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
@@ -17,10 +17,6 @@
   <ItemGroup>
     <Reference Include="BepInEx">
       <HintPath>C:\Program Files (x86)\Steam\steamapps\common\Project Hospital\BepInEx\core\BepInEx.dll</HintPath>
-      <Private>false</Private>
-    </Reference>
-    <Reference Include="0Harmony">
-      <HintPath>C:\Program Files (x86)\Steam\steamapps\common\Project Hospital\BepInEx\core\0Harmony.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="UnityEngine">

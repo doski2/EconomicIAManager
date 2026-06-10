@@ -10,7 +10,7 @@ namespace EconomicIAManager.Models
         public string JsonFileName = "hospital_state.json";
         public bool EnableDebugLogs = false;
         public int MaxHistoryEntries = 50;
-        public float AbandonWarningThreshold = 6.0f; // Alerta a las 6h de espera
+        public float AbandonWarningThreshold = 6.0f;
         public string DashboardUrl = "http://localhost:5000";
 
         public static ModConfig Load(string path)
@@ -21,13 +21,19 @@ namespace EconomicIAManager.Models
             try
             {
                 string json = File.ReadAllText(path);
-                config.RefreshInterval = ExtractFloat(json, "RefreshInterval", 5f);
-                config.JsonFileName = ExtractString(json, "JsonFileName", "economic_ia_snapshot.json");
-                config.EnableDebugLogs = ExtractBool(json, "EnableDebugLogs", false);
-                config.MaxHistoryEntries = ExtractInt(json, "MaxHistoryEntries", 50);
-                config.DashboardUrl = ExtractString(json, "DashboardUrl", "http://localhost:5000");
+                config.Enabled               = ExtractBool  (json, "Enabled",               true);
+                config.RefreshInterval       = ExtractFloat (json, "RefreshInterval",        5f);
+                config.JsonFileName          = ExtractString(json, "JsonFileName",           "hospital_state.json");
+                config.EnableDebugLogs       = ExtractBool  (json, "EnableDebugLogs",        false);
+                config.MaxHistoryEntries     = ExtractInt   (json, "MaxHistoryEntries",      50);
+                config.AbandonWarningThreshold = ExtractFloat(json, "AbandonWarningThreshold", 6.0f);
+                config.DashboardUrl          = ExtractString(json, "DashboardUrl",           "http://localhost:5000");
             }
-            catch { }
+            catch (Exception e)
+            {
+                // Log would require a BepInEx dependency here; silently use defaults
+                _ = e;
+            }
             return config;
         }
 
@@ -37,7 +43,7 @@ namespace EconomicIAManager.Models
                 int keyIdx = json.IndexOf("\"" + key + "\"");
                 if (keyIdx == -1) return def;
                 int start = json.IndexOf(":", keyIdx) + 1;
-                int end = json.FindEnd(start);
+                int end   = json.FindEnd(start);
                 string val = json.Substring(start, end - start).Trim().Replace(",", "");
                 return float.Parse(val, System.Globalization.CultureInfo.InvariantCulture);
             } catch { return def; }
@@ -49,7 +55,7 @@ namespace EconomicIAManager.Models
                 int keyIdx = json.IndexOf("\"" + key + "\"");
                 if (keyIdx == -1) return def;
                 int start = json.IndexOf(":", keyIdx) + 1;
-                int end = json.FindEnd(start);
+                int end   = json.FindEnd(start);
                 string val = json.Substring(start, end - start).Trim().Replace(",", "");
                 return int.Parse(val);
             } catch { return def; }
@@ -61,7 +67,7 @@ namespace EconomicIAManager.Models
                 int keyIdx = json.IndexOf("\"" + key + "\"");
                 if (keyIdx == -1) return def;
                 int start = json.IndexOf(":", keyIdx) + 1;
-                int end = json.FindEnd(start);
+                int end   = json.FindEnd(start);
                 string val = json.Substring(start, end - start).Trim().ToLower().Replace(",", "");
                 return val.Contains("true");
             } catch { return def; }
@@ -73,9 +79,16 @@ namespace EconomicIAManager.Models
                 int keyIdx = json.IndexOf("\"" + key + "\"");
                 if (keyIdx == -1) return def;
                 int start = json.IndexOf("\"", json.IndexOf(":", keyIdx)) + 1;
-                int end = json.IndexOf("\"", start);
+                int end   = json.IndexOf("\"", start);
                 return json.Substring(start, end - start);
             } catch { return def; }
+        }
+
+        // Minimal JSON string escaping for Save output
+        private static string EscapeJsonString(string s)
+        {
+            if (s == null) return "";
+            return s.Replace("\\", "\\\\").Replace("\"", "\\\"").Replace("\n", "\\n").Replace("\r", "\\r");
         }
 
         public void Save(string path)
@@ -83,11 +96,13 @@ namespace EconomicIAManager.Models
             try
             {
                 string json = "{\r\n" +
-                    "  \"RefreshInterval\": " + RefreshInterval.ToString(System.Globalization.CultureInfo.InvariantCulture) + ",\r\n" +
-                    "  \"JsonFileName\": \"" + JsonFileName + "\",\r\n" +
-                    "  \"EnableDebugLogs\": " + EnableDebugLogs.ToString().ToLower() + ",\r\n" +
-                    "  \"MaxHistoryEntries\": " + MaxHistoryEntries + ",\r\n" +
-                    "  \"DashboardUrl\": \"" + DashboardUrl + "\"\r\n" +
+                    "  \"Enabled\": "                 + Enabled.ToString().ToLower()                                                    + ",\r\n" +
+                    "  \"RefreshInterval\": "         + RefreshInterval.ToString(System.Globalization.CultureInfo.InvariantCulture)      + ",\r\n" +
+                    "  \"JsonFileName\": \""          + EscapeJsonString(JsonFileName)                                                   + "\",\r\n" +
+                    "  \"EnableDebugLogs\": "         + EnableDebugLogs.ToString().ToLower()                                             + ",\r\n" +
+                    "  \"MaxHistoryEntries\": "       + MaxHistoryEntries                                                                + ",\r\n" +
+                    "  \"AbandonWarningThreshold\": " + AbandonWarningThreshold.ToString(System.Globalization.CultureInfo.InvariantCulture) + ",\r\n" +
+                    "  \"DashboardUrl\": \""          + EscapeJsonString(DashboardUrl)                                                   + "\"\r\n" +
                     "}";
                 File.WriteAllText(path, json);
             }
@@ -99,9 +114,9 @@ namespace EconomicIAManager.Models
     {
         public static int FindEnd(this string json, int start)
         {
-            int comma = json.IndexOf(',', start);
+            int comma   = json.IndexOf(',', start);
             int bracket = json.IndexOf('}', start);
-            if (comma == -1) return bracket;
+            if (comma   == -1) return bracket;
             if (bracket == -1) return comma;
             return Math.Min(comma, bracket);
         }

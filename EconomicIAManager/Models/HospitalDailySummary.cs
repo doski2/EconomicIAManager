@@ -17,6 +17,19 @@ namespace EconomicIAManager.Models
     }
 
     /// <summary>
+    /// Estadísticas de una sala individual al fin del día (notas tareas.txt)
+    /// </summary>
+    public class RoomDailySummary
+    {
+        public string name { get; set; }
+        public int patients_treated { get; set; }
+        public int patients_dead { get; set; }
+        public float avg_wait_time { get; set; }
+        public float satisfaction { get; set; }
+        public string status { get; set; } // "OK", "WARNING", "CRITICAL"
+    }
+
+    /// <summary>
     /// Resumen diario por departamento
     /// Capturado del DailyStatistics del juego
     /// </summary>
@@ -26,6 +39,7 @@ namespace EconomicIAManager.Models
         public int staff_day { get; set; }
         public int staff_night { get; set; }
         public int staff_total { get; set; }
+        public List<RoomDailySummary> rooms { get; set; }
 
         // Resultados de pacientes
         public int treated_patients { get; set; }
