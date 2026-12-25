@@ -7,7 +7,7 @@ import sys
 
 # Importar el AI_Analyzer local (EconomicIAManager/) - v1.9.5
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from AI_Analyzer import HospitalAnalyzer, generate_dashboard_report
+from AI_Analyzer import HospitalAnalyzer, generate_dashboard_report, is_department_inactive, get_thresholds
 
 VERSION = "1.9.5"
 
@@ -17,7 +17,12 @@ JSON_PATH = os.environ.get(
     "C:/Program Files (x86)/Steam/steamapps/common/Project Hospital/hospital_state.json"
 )
 
-ABANDON_THRESHOLD = float(os.environ.get("ABANDON_THRESHOLD", "6.0"))
+
+def load_state(path):
+    """Leer el JSON del mod (utf-8-sig acepta archivos con o sin BOM)."""
+    with open(path, "r", encoding="utf-8-sig") as f:
+        return json.load(f)
+
 
 class HospitalDashboard:
     def __init__(self, root):
@@ -98,10 +103,10 @@ class HospitalDashboard:
                 return
 
             try:
-                with open(JSON_PATH, "r", encoding="utf-8") as f:
-                    data = json.load(f)
-            except json.JSONDecodeError:
-                # Partial write in progress — retry in 500 ms
+                data = load_state(JSON_PATH)
+            except json.JSONDecodeError as e:
+                # Escritura a medias o JSON inválido: avisar y reintentar en 500 ms
+                self.status_bar.config(text="JSON no valido, reintentando: {}".format(e))
                 self.root.after(500, self.update_data)
                 return
 
@@ -119,17 +124,19 @@ class HospitalDashboard:
             for item in self.tree.get_children():
                 self.tree.delete(item)
 
+            thresholds = get_thresholds(data)
+            abandon_threshold = thresholds["wait_time_high"]
+
             ADMIN_KEYWORDS = ["administrativo", "administraci"]
 
             for d in data.get("departments", []):
-                dept_name   = d.get("name", "?")
-                staff_total = d.get("staff", 0)
-                income      = d.get("income_today", 0)
-                treated     = d.get("treated_today", 0)
-                patients    = d.get("patients", 0)
-                waiting     = d.get("waiting_patients", 0)
+                dept_name = d.get("name", "?")
+                income    = d.get("income_today", 0)
+                treated   = d.get("treated_today", 0)
+                patients  = d.get("patients", 0)
+                waiting   = d.get("waiting_patients", 0)
 
-                is_inactive = (staff_total == 0 and patients == 0 and income == 0 and treated == 0)
+                is_inactive = is_department_inactive(d)
 
                 wait     = d.get("max_wait_time", 0.0)
                 untreated = d.get("untreated_today", 0)
@@ -145,7 +152,7 @@ class HospitalDashboard:
 
                 tag = "inactive"
                 if not is_inactive:
-                    if wait > ABANDON_THRESHOLD or d.get("status") == "CRITICAL_WAIT":
+                    if wait > abandon_threshold or d.get("status") == "CRITICAL_WAIT":
                         tag = "critical"
                     elif untreated > 0:
                         tag = "warning"
@@ -233,7 +240,13 @@ class HospitalDashboard:
                         issue.get("msg", "")
                     ))
 
-            if not critical_issues and not high_issues and not medium_issues:
+            trends = report.get("trends", [])
+            if trends:
+                rec_text.insert(tk.END, "\nTENDENCIA:\n")
+                for t in trends[:2]:
+                    rec_text.insert(tk.END, "* {}\n".format(t.get("msg", "")))
+
+            if not critical_issues and not high_issues and not medium_issues and not trends:
                 rec_text.insert(tk.END, "OK - Hospital en condiciones optimas")
 
             rec_text.config(state=tk.DISABLED)

@@ -5,10 +5,12 @@ Ejecutar con: python -m pytest test_ai_analyzer.py -v
 """
 import sys
 import os
+import re
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import pytest
-from AI_Analyzer import HospitalAnalyzer, generate_dashboard_report
+from AI_Analyzer import HospitalAnalyzer, generate_dashboard_report, get_thresholds
+from dashboard import load_state
 
 
 # ─── Helpers para construir datos de prueba ───────────────────────────────────
@@ -148,7 +150,7 @@ def test_low_satisfaction_with_treated_generates_alert(analyzer):
 # ─── 9. Satisfacción baja + espera larga → SLOW_SERVICE ─────────────────────
 
 def test_low_satisfaction_long_wait_is_slow_service(analyzer):
-    """satisfaction < 0.4 + avg_wait > 6h → SLOW_SERVICE, no LOW_SATISFACTION."""
+    """satisfaction < 0.4 + avg_wait > 2h → SLOW_SERVICE, no LOW_SATISFACTION."""
     dept = make_dept(satisfaction=0.3, treated=10, avg_wait=7.5)
     report = generate_dashboard_report(analyzer, make_hospital([dept]))
     assert "SLOW_SERVICE" in issue_types(report, "HIGH")
@@ -173,7 +175,7 @@ def test_mortality_always_critical(analyzer):
 # ─── 12. Espera promedio alta (crisis) ───────────────────────────────────────
 
 def test_avg_wait_crisis(analyzer):
-    """avg_wait > 6h con untreated > 2 y waiting > 3 → CRISIS_WAIT CRITICAL."""
+    """avg_wait > 2h con untreated > 2 y waiting > 3 → CRISIS_WAIT CRITICAL."""
     dept = make_dept(avg_wait=8.0, max_wait=10.0, untreated=5, waiting_patients=6,
                      treated=5, patients=10, clinical_staff=3)
     report = generate_dashboard_report(analyzer, make_hospital([dept]))
@@ -276,3 +278,40 @@ def test_only_active_depts_generate_alerts(analyzer):
     for r in report["critical_issues"] + report["high_issues"] + report["medium_issues"]:
         assert r["dept"] in ("Urgencias", "HOSPITAL", "Farmacia"), \
             "Alerta inesperada en depto cerrado: {}".format(r["dept"])
+
+
+# ─── 22. Contrato con el JSON que escribe el mod ─────────────────────────────
+# hospital_state_sample.json fue generado con el serializador real de Plugin.cs.
+# Regenerarlo si cambia SerializeJson.
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+SAMPLE_JSON = os.path.join(BASE_DIR, "test_data", "hospital_state_sample.json")
+
+
+def test_mod_json_loads_with_correct_thresholds(analyzer):
+    """El dashboard debe poder leer el JSON del mod y obtener los umbrales reales."""
+    data = load_state(SAMPLE_JSON)
+    t = get_thresholds(data)
+    assert t["ratio_high"] == 2.8
+    assert t["ratio_critical"] == 3.5
+    assert t["satisfaction_low"] == 0.4
+    assert t["low_balance"] == 50000
+    assert t["wait_time_high"] == 2.0
+    assert data["departments"][0]["name"] == 'Radiología "A"'
+    assert generate_dashboard_report(analyzer, data)["critical_count"] == 0
+
+
+def test_load_state_accepts_bom(tmp_path):
+    """Un JSON con BOM (versiones anteriores del mod) también debe leerse."""
+    path = tmp_path / "state.json"
+    path.write_bytes(b'\xef\xbb\xbf{"day_number": 3}')
+    assert load_state(str(path)) == {"day_number": 3}
+
+
+def test_plugin_numeric_formats_are_valid():
+    """Los formatos numéricos de Plugin.cs solo pueden usar ceros: en .NET, '0.1'
+    trata el 1 como texto literal y genera JSON inválido."""
+    with open(os.path.join(BASE_DIR, "Plugin.cs"), encoding="utf-8-sig") as f:
+        formats = re.findall(r"\{\d+:([\d.]+)\}", f.read())
+    assert formats
+    assert [x for x in formats if not re.match(r"^0\.0+$", x)] == []

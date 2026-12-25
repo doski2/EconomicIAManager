@@ -10,8 +10,12 @@ namespace EconomicIAManager.Models
         public string JsonFileName = "hospital_state.json";
         public bool EnableDebugLogs = false;
         public int MaxHistoryEntries = 50;
-        public float AbandonWarningThreshold = 6.0f;
+        public float AbandonWarningThreshold = 2.0f; // el juego penaliza la satisfacción a partir de 2 h
         public string DashboardUrl = "http://localhost:5000";
+        // Rutas con "/": este lector de JSON no interpreta "\\"
+        public string DoctorAgentScript = "";   // vacío: hay que abrir doctor_agent.py a mano
+        public string PythonPath = "python";
+        public int DoctorMaxOrders = 20;        // pruebas y tratamientos por paciente
 
         public static ModConfig Load(string path)
         {
@@ -26,13 +30,15 @@ namespace EconomicIAManager.Models
                 config.JsonFileName          = ExtractString(json, "JsonFileName",           "hospital_state.json");
                 config.EnableDebugLogs       = ExtractBool  (json, "EnableDebugLogs",        false);
                 config.MaxHistoryEntries     = ExtractInt   (json, "MaxHistoryEntries",      50);
-                config.AbandonWarningThreshold = ExtractFloat(json, "AbandonWarningThreshold", 6.0f);
+                config.AbandonWarningThreshold = ExtractFloat(json, "AbandonWarningThreshold", 2.0f);
                 config.DashboardUrl          = ExtractString(json, "DashboardUrl",           "http://localhost:5000");
+                config.DoctorAgentScript     = ExtractString(json, "DoctorAgentScript",      "");
+                config.PythonPath            = ExtractString(json, "PythonPath",             "python");
+                config.DoctorMaxOrders       = ExtractInt   (json, "DoctorMaxOrders",        20);
             }
-            catch (Exception e)
+            catch (Exception)
             {
                 // Log would require a BepInEx dependency here; silently use defaults
-                _ = e;
             }
             return config;
         }
@@ -73,7 +79,7 @@ namespace EconomicIAManager.Models
             } catch { return def; }
         }
 
-        private static string ExtractString(string json, string key, string def)
+        internal static string ExtractString(string json, string key, string def)
         {
             try {
                 int keyIdx = json.IndexOf("\"" + key + "\"");
@@ -102,7 +108,10 @@ namespace EconomicIAManager.Models
                     "  \"EnableDebugLogs\": "         + EnableDebugLogs.ToString().ToLower()                                             + ",\r\n" +
                     "  \"MaxHistoryEntries\": "       + MaxHistoryEntries                                                                + ",\r\n" +
                     "  \"AbandonWarningThreshold\": " + AbandonWarningThreshold.ToString(System.Globalization.CultureInfo.InvariantCulture) + ",\r\n" +
-                    "  \"DashboardUrl\": \""          + EscapeJsonString(DashboardUrl)                                                   + "\"\r\n" +
+                    "  \"DashboardUrl\": \""          + EscapeJsonString(DashboardUrl)                                                   + "\",\r\n" +
+                    "  \"DoctorAgentScript\": \""     + EscapeJsonString(DoctorAgentScript.Replace('\\', '/'))                        + "\",\r\n" +
+                    "  \"PythonPath\": \""            + EscapeJsonString(PythonPath.Replace('\\', '/'))                               + "\",\r\n" +
+                    "  \"DoctorMaxOrders\": "         + DoctorMaxOrders                                                                 + "\r\n" +
                     "}";
                 File.WriteAllText(path, json);
             }

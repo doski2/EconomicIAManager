@@ -21,7 +21,10 @@ namespace EconomicIAManager
         private string historyPath;
         private List<int> history = new List<int>();
         private ModConfig config;
+        private DoctorAgent doctor;
         private int lastKnownDay = -1;
+        private HospitalSnapshot lastSnapshot = null;
+        private Dictionary<string, List<RoomDailySummary>> lastRoomsByDept = null;
 
         void Awake() {
             Log = base.Logger;
@@ -35,6 +38,9 @@ namespace EconomicIAManager
             if (string.IsNullOrEmpty(safeFileName)) safeFileName = "hospital_state.json";
             jsonPath = Path.Combine(Paths.GameRootPath, safeFileName);
             historyPath = Path.Combine(Paths.GameRootPath, "hospital_load_history.txt");
+
+            doctor = new DoctorAgent(Paths.GameRootPath, config.PythonPath, config.DoctorAgentScript,
+                config.DoctorMaxOrders);
 
             if (File.Exists(historyPath)) {
                 try {
@@ -52,11 +58,25 @@ namespace EconomicIAManager
 
         void Update() {
             if (!config.Enabled) return;
+
+            // Agente médico: F9 enciende o apaga el modo automático, F11 suelta a todos
+            if (UnityEngine.Input.GetKeyDown(UnityEngine.KeyCode.F9)) doctor.ToggleAutomatic();
+            if (UnityEngine.Input.GetKeyDown(UnityEngine.KeyCode.F11)) doctor.ReleaseAll();
+            doctor.Tick(UnityEngine.Time.unscaledDeltaTime);
+
             timer += UnityEngine.Time.deltaTime;
             if (timer >= config.RefreshInterval) {
                 timer = 0f;
                 ProcessExport();
             }
+        }
+
+        void OnGUI() {
+            string text = doctor.StatusText;
+            if (doctor.HasCodeBlue) UnityEngine.GUI.color = new UnityEngine.Color(1f, 0.45f, 0.45f);
+            if (text.Length > 0)
+                UnityEngine.GUI.Box(new UnityEngine.Rect(UnityEngine.Screen.width / 2 - 400, 40, 800,
+                    10 + 16 * text.Split('\n').Length), text);
         }
 
         private void ProcessExport() {
@@ -65,12 +85,12 @@ namespace EconomicIAManager
                 HospitalSnapshot snap = DataExporter.CaptureState(config.AbandonWarningThreshold);
                 if (snap == null) return;
 
-                // Detect day change to trigger daily summary export
+                // On day change, export summary from the PREVIOUS tick's snapshot
+                // (game stats are already reset on the new day)
                 int currentDay = snap.day_number;
-                if (lastKnownDay >= 0 && currentDay != lastKnownDay) {
-                    TriggerDailySummary(lastKnownDay);
+                if (lastKnownDay >= 0 && currentDay != lastKnownDay && lastSnapshot != null) {
+                    TriggerDailySummary(lastSnapshot, lastKnownDay, lastRoomsByDept);
                 }
-                lastKnownDay = currentDay;
 
                 int currentPats = 0;
                 foreach (var d in snap.departments) currentPats += d.patients;
@@ -87,14 +107,21 @@ namespace EconomicIAManager
                 }
 
                 WriteJsonAtomic(jsonPath, SerializeJson(snap));
+
+                // Cache for next tick's day-change detection
+                lastSnapshot = snap;
+                lastRoomsByDept = DataExporter.CaptureAllDepartmentRooms();
+                lastKnownDay = currentDay;
             } catch (Exception e) {
                 Log.LogError("Export Error: " + e.Message);
             }
         }
 
-        private void TriggerDailySummary(int day) {
+        private void TriggerDailySummary(HospitalSnapshot completedDaySnap, int day,
+            Dictionary<string, List<RoomDailySummary>> roomsByDept) {
             try {
-                HospitalDailySummary summary = DataExporter.CaptureDailySummary();
+                HospitalDailySummary summary = DataExporter.BuildDailySummaryFromSnapshot(
+                    completedDaySnap, day, roomsByDept);
                 if (summary == null) return;
                 string summaryPath = Path.Combine(Paths.GameRootPath,
                     string.Format("hospital_daily_summary_{0:D4}.json", day));
@@ -106,15 +133,16 @@ namespace EconomicIAManager
         }
 
         // Atomic write: write to .tmp then rename so readers never see a partial file
-        private static void WriteJsonAtomic(string path, string json) {
+        internal static void WriteJsonAtomic(string path, string json) {
             string tempPath = path + ".tmp";
-            File.WriteAllText(tempPath, json, Encoding.UTF8);
+            // UTF-8 sin BOM: json.load de Python rechaza el BOM
+            File.WriteAllText(tempPath, json, new UTF8Encoding(false));
             if (File.Exists(path)) File.Delete(path);
             File.Move(tempPath, path);
         }
 
         // JSON string escaping — handles quotes, backslashes, control chars
-        private static string EscapeJson(string s) {
+        internal static string EscapeJson(string s) {
             if (s == null) return "";
             var sb = new StringBuilder(s.Length + 8);
             foreach (char c in s) {
@@ -155,12 +183,19 @@ namespace EconomicIAManager
                     d.wages_today, d.treated_today, d.untreated_today,
                     d.dead_today, d.satisfaction_today));
             }
+            List<int> loadHist = (s.load_history != null) ? s.load_history : history;
             return string.Format(ic,
                 "{{\"hospital_balance\":{0},\"game_time\":\"{1}\",\"precise_hour\":{2:0.00}," +
-                "\"pharmacy_waiting\":{3},\"day_number\":{4},\"load_history\":[{5}],\"departments\":[{6}]}}",
+                "\"pharmacy_waiting\":{3},\"day_number\":{4}," +
+                "\"thresholds\":{{\"abandon_warning\":{5:0.0},\"ratio_high\":{6:0.0},\"ratio_critical\":{7:0.0}," +
+                "\"satisfaction_low\":{8:0.0},\"low_balance\":{9:0.0}}}," +
+                "\"load_history\":[{10}],\"departments\":[{11}]}}",
                 s.hospital_balance, EscapeJson(s.game_time), s.precise_hour,
                 s.pharmacy_waiting, s.day_number,
-                string.Join(",", history.ConvertAll(i => i.ToString()).ToArray()),
+                config.AbandonWarningThreshold,
+                AnalysisThresholds.RatioHigh, AnalysisThresholds.RatioCritical,
+                AnalysisThresholds.SatisfactionLow, AnalysisThresholds.LowBalance,
+                string.Join(",", loadHist.ConvertAll(i => i.ToString()).ToArray()),
                 string.Join(",", deptsJson.ToArray()));
         }
 
